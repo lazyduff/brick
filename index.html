@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ASCII BRICK BREAKER</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ASCII Brick">
+<meta name="theme-color" content="#04070a">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+html,body{margin:0;height:100%;background:#04070a;overflow:hidden;overscroll-behavior:none;touch-action:none}
+/* the game gets the part of the screen between the camera and the home bar */
+iframe{position:fixed;border:0;top:env(safe-area-inset-top);left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#how{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:14px 16px;border:1px solid #8df2a0;background:#07100d;color:#dfe9e6;font:16px/1.45 -apple-system,system-ui,sans-serif}
+#how b{color:#8df2a0}#how p{margin:0 0 10px}
+#how button{min-height:44px;width:100%;border:1px solid #8df2a0;background:#12301c;color:#fff;font:inherit}
+[hidden]{display:none!important}
+</style></head><body>
+<iframe id="g" title="ASCII BRICK BREAKER" allow="autoplay; web-share; screen-wake-lock"></iframe>
+<div id="how" hidden><p><b>Install it:</b> tap Share, then Add to Home Screen. Keep Open as Web App on.</p><p id="off">Saving for offline play...</p><button id="ok">Play here instead</button></div>
+<script>
+const $=i=>document.getElementById(i),home=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+$('g').src='game.html';
+if(!home){$('how').hidden=false;$('ok').onclick=()=>{$('how').hidden=true;$('g').focus()}}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='Saved for offline play.'},()=>{$('off').textContent='Offline play could not be set up.'});
+navigator.storage?.persist?.().catch(()=>{});
+let lock;const awake=async()=>{try{if(!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}};
+awake();document.addEventListener('visibilitychange',awake);$('g').addEventListener('load',()=>{try{$('g').contentWindow.addEventListener('pointerup',awake)}catch{}});
+</script></body></html>
